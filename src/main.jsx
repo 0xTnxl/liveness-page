@@ -44,8 +44,19 @@ function App() {
         region={payload.region}
         onAnalysisComplete={() => post('done')}
         onUserCancel={() => post('cancel')}
-        onError={() => post('error')}
-        displayText={{ photosensitivyWarningHeadingText: 'Photosensitivity warning' }}
+        // The widget shows its own screen for every error (camera, frame rate, timeout, connection)
+        // with a Try again button, which fires onUserCancel. Posting 'error' here would replace that
+        // screen with a generic message and hide the cause, so only log it.
+        onError={(e) => {
+          console.error('liveness error', e && e.state, e && e.error && e.error.message);
+        }}
+        displayText={{
+          photosensitivyWarningHeadingText: 'Photosensitivity warning',
+          clientHeaderText: 'That didn\'t go through',
+          clientMessageText: 'Try again. If it keeps happening, check that nothing else is using your camera.',
+          serverHeaderText: 'That didn\'t go through',
+          serverMessageText: 'Try again in a moment.',
+        }}
         config={{
           credentialProvider: async () => ({
             accessKeyId: c.access_key_id,
